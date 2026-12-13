@@ -1,7 +1,8 @@
 CREATE TABLE IF NOT EXISTS uniform_lp_orders (
     id SERIAL PRIMARY KEY,
     pathfinder_name VARCHAR(255) NOT NULL,
-    responsible_name VARCHAR(255) NOT NULL,
+    is_adult BOOLEAN NOT NULL DEFAULT FALSE,
+    responsible_name VARCHAR(255),
     phone VARCHAR(50) NOT NULL,
     items JSONB NOT NULL,
     total_quantity INTEGER NOT NULL CHECK (total_quantity > 0),
@@ -13,6 +14,8 @@ CREATE TABLE IF NOT EXISTS uniform_lp_orders (
 
 ALTER TABLE uniform_lp_orders ADD COLUMN IF NOT EXISTS unit_price NUMERIC(10, 2) NOT NULL DEFAULT 65.00;
 ALTER TABLE uniform_lp_orders ADD COLUMN IF NOT EXISTS total_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00;
+ALTER TABLE uniform_lp_orders ADD COLUMN IF NOT EXISTS is_adult BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE uniform_lp_orders ALTER COLUMN responsible_name DROP NOT NULL;
 
 CREATE INDEX IF NOT EXISTS idx_uniform_lp_orders_created_at
     ON uniform_lp_orders (created_at DESC);

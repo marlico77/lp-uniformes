@@ -50,13 +50,14 @@ test('Netlify functions return health, catalog, and persist orders cleanly', asy
                 rows: [{
                     id: nextId++,
                     pathfinder_name: params[0],
-                    responsible_name: params[1],
-                    phone: params[2],
-                    items: JSON.parse(params[3]),
-                    total_quantity: params[4],
-                    unit_price: params[5],
-                    total_amount: params[6],
-                    confirmed_measurements: params[7],
+                    is_adult: params[1],
+                    responsible_name: params[2],
+                    phone: params[3],
+                    items: JSON.parse(params[4]),
+                    total_quantity: params[5],
+                    unit_price: params[6],
+                    total_amount: params[7],
+                    confirmed_measurements: params[8],
                     created_at: new Date().toISOString()
                 }],
                 rowCount: 1
@@ -133,13 +134,14 @@ test('HTTP routes serve standalone LP at root and persist orders', async () => {
             const row = {
                 id: nextId++,
                 pathfinder_name: params[0],
-                responsible_name: params[1],
-                phone: params[2],
-                items: JSON.parse(params[3]),
-                total_quantity: params[4],
-                unit_price: params[5],
-                total_amount: params[6],
-                confirmed_measurements: params[7],
+                is_adult: params[1],
+                responsible_name: params[2],
+                phone: params[3],
+                items: JSON.parse(params[4]),
+                total_quantity: params[5],
+                unit_price: params[6],
+                total_amount: params[7],
+                confirmed_measurements: params[8],
                 created_at: new Date().toISOString()
             };
             stored.push(row);
@@ -174,7 +176,23 @@ test('HTTP routes serve standalone LP at root and persist orders', async () => {
         const data = await createRes.json();
         assert.equal(data.order.protocol, 'UNI-0001');
         assert.equal(data.order.totalAmount, 130);
-        assert.equal(stored.length, 1);
+        const adultCreateRes = await fetch(base + '/api/public/uniform-orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                pathfinderName: 'Carlos Henrique',
+                isAdult: true,
+                phone: '(11) 91234-5678',
+                confirmedMeasurements: true,
+                items: [{ category: 'adulto', size: 'G', quantity: 1 }]
+            })
+        });
+        assert.equal(adultCreateRes.status, 201);
+        const adultData = await adultCreateRes.json();
+        assert.equal(adultData.order.isAdult, true);
+        assert.equal(adultData.order.responsibleName, null);
+        assert.equal(adultData.order.totalAmount, 65);
+        assert.equal(stored.length, 2);
     } finally {
         await new Promise(resolve => server.close(resolve));
         db.query = originalQuery;

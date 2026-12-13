@@ -500,6 +500,50 @@ body.presentation-body {
     background: rgba(24, 24, 24, 0.96);
 }
 
+/* Checkbox Sou maior de idade */
+.adult-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.05rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(17, 17, 17, 0.72);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.adult-checkbox-row:hover {
+    border-color: rgba(229, 9, 20, 0.45);
+}
+
+.adult-checkbox-row:has(input:checked) {
+    border-color: rgba(229, 9, 20, 0.55);
+    background: rgba(229, 9, 20, 0.09);
+}
+
+.adult-checkbox-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--presentation-accent);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.adult-checkbox-row span {
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.35;
+}
+
+.adult-checkbox-row small {
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--presentation-dim);
+}
+
 /* Seletor de Camisas (Picker) */
 .shirt-picker-card {
     background: rgba(17, 17, 17, 0.82);

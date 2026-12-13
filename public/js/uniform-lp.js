@@ -85,6 +85,9 @@
     const cartUnitBreakdown = document.getElementById('cart-unit-breakdown');
 
     const orderForm = document.getElementById('uniform-order-form');
+    const isAdultCheckbox = document.getElementById('order-is-adult');
+    const responsibleGroup = document.getElementById('responsible-name-group');
+    const responsibleInput = document.getElementById('order-responsible-name');
     const phoneInput = document.getElementById('order-phone');
     const submitBtn = document.getElementById('btn-submit-order');
     const submitText = document.getElementById('order-submit-text');
@@ -366,6 +369,22 @@
         });
     }
 
+    // --- Checkbox: Sou maior de idade ---
+    const syncAdultToggle = () => {
+        const isAdult = !!isAdultCheckbox?.checked;
+        if (responsibleGroup) {
+            responsibleGroup.style.display = isAdult ? 'none' : 'flex';
+        }
+        if (responsibleInput) {
+            responsibleInput.required = !isAdult;
+            if (isAdult) responsibleInput.value = '';
+        }
+    };
+
+    if (isAdultCheckbox) {
+        isAdultCheckbox.addEventListener('change', syncAdultToggle);
+    }
+
     // --- Máscara de Telefone ---
     if (phoneInput) {
         phoneInput.addEventListener('input', (e) => {
@@ -406,12 +425,14 @@
             }
 
             const pathfinderName = document.getElementById('order-pathfinder-name')?.value.trim() || '';
-            const responsibleName = document.getElementById('order-responsible-name')?.value.trim() || '';
+            const isAdult = !!isAdultCheckbox?.checked;
+            const responsibleName = isAdult ? '' : (responsibleInput?.value.trim() || '');
             const phone = phoneInput?.value.trim() || '';
             const confirmedMeasurements = !!document.getElementById('confirm-measurements')?.checked;
 
             const payload = {
                 pathfinderName,
+                isAdult,
                 responsibleName,
                 phone,
                 confirmedMeasurements,
@@ -458,6 +479,9 @@
         }
 
         if (successMeta) {
+            const responsibleLabel = (order.isAdult || !order.responsibleName)
+                ? 'Maior de idade'
+                : order.responsibleName;
             successMeta.innerHTML = `
                 <div>
                     <span>Desbravador</span>
@@ -465,7 +489,7 @@
                 </div>
                 <div>
                     <span>Responsável</span>
-                    <strong>${escapeHTML(order.responsibleName)}</strong>
+                    <strong>${escapeHTML(responsibleLabel)}</strong>
                 </div>
                 <div>
                     <span>Telefone / WhatsApp</span>
@@ -506,6 +530,7 @@
     if (newOrderBtn) {
         newOrderBtn.addEventListener('click', () => {
             if (orderForm) orderForm.reset();
+            syncAdultToggle();
             cart = [];
             pickerState = { category: 'infantil', size: '', quantity: 1 };
             clearFeedback();
@@ -527,6 +552,7 @@
     }
 
     // Inicialização
+    syncAdultToggle();
     renderMeasureTable();
     renderPicker();
     renderCart();

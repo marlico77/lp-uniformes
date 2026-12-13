@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="logo.png">
-    <link rel="stylesheet" href="uniform-lp.css?v=5">
+    <link rel="stylesheet" href="uniform-lp.css?v=6">
 </head>
 
 <body class="presentation-body">
@@ -147,8 +147,13 @@
                             <input type="text" id="order-pathfinder-name" name="pathfinderName" placeholder="Digite o nome completo do desbravador" required autocomplete="name">
                         </div>
 
+                        <label class="adult-checkbox-row" for="order-is-adult">
+                            <input type="checkbox" id="order-is-adult" name="isAdult">
+                            <span>Sou maior de idade <small>(não precisa informar responsável)</small></span>
+                        </label>
+
                         <div class="form-row">
-                            <div class="form-group">
+                            <div class="form-group" id="responsible-name-group">
                                 <label for="order-responsible-name">Nome Completo do Responsável <span class="required-mark">*</span></label>
                                 <input type="text" id="order-responsible-name" name="responsibleName" placeholder="Digite o nome completo do responsável" required>
                             </div>
@@ -297,7 +302,7 @@
         </svg>
     </button>
 
-    <script src="js/uniform-lp.js?v=5"></script>
+    <script src="js/uniform-lp.js?v=6"></script>
 </body>
 
 </html>

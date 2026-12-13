@@ -67,11 +67,12 @@ app.post('/api/public/uniform-orders', rateLimit('uniform_lp_order', 10, 900), a
 
         const result = await db.query(
             `INSERT INTO uniform_lp_orders
-                (pathfinder_name, responsible_name, phone, items, total_quantity, unit_price, total_amount, confirmed_measurements)
-             VALUES ($1, $2, $3, $4::jsonb, $5, $6, $7, $8)
-             RETURNING id, pathfinder_name, responsible_name, phone, items, total_quantity, unit_price, total_amount, created_at`,
+                (pathfinder_name, is_adult, responsible_name, phone, items, total_quantity, unit_price, total_amount, confirmed_measurements)
+             VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9)
+             RETURNING id, pathfinder_name, is_adult, responsible_name, phone, items, total_quantity, unit_price, total_amount, created_at`,
             [
                 order.pathfinderName,
+                order.isAdult,
                 order.responsibleName,
                 order.phone,
                 JSON.stringify(order.items),
@@ -93,6 +94,7 @@ app.post('/api/public/uniform-orders', rateLimit('uniform_lp_order', 10, 900), a
                 id: saved.id,
                 protocol,
                 pathfinderName: saved.pathfinder_name,
+                isAdult: !!saved.is_adult,
                 responsibleName: saved.responsible_name,
                 phone: saved.phone,
                 items: savedItems,
