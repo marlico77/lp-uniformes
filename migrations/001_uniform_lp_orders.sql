@@ -1,0 +1,24 @@
+CREATE TABLE IF NOT EXISTS uniform_lp_orders (
+    id SERIAL PRIMARY KEY,
+    pathfinder_name VARCHAR(255) NOT NULL,
+    responsible_name VARCHAR(255) NOT NULL,
+    phone VARCHAR(50) NOT NULL,
+    items JSONB NOT NULL,
+    total_quantity INTEGER NOT NULL CHECK (total_quantity > 0),
+    unit_price NUMERIC(10, 2) NOT NULL DEFAULT 65.00 CHECK (unit_price > 0),
+    total_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (total_amount >= 0),
+    confirmed_measurements BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE uniform_lp_orders ADD COLUMN IF NOT EXISTS unit_price NUMERIC(10, 2) NOT NULL DEFAULT 65.00;
+ALTER TABLE uniform_lp_orders ADD COLUMN IF NOT EXISTS total_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00;
+
+CREATE INDEX IF NOT EXISTS idx_uniform_lp_orders_created_at
+    ON uniform_lp_orders (created_at DESC);
+
+CREATE TABLE IF NOT EXISTS request_limits (
+    key VARCHAR(64) PRIMARY KEY,
+    count INTEGER NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL
+);

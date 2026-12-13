@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Uniformes • Tribo de Davi">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#e50914">
+    <title>Pedido de Uniformes — Clube Tribo de Davi</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="uniform-lp.css?v=3">
+</head>
+
+<body class="presentation-body">
+
+    <main>
+        <!-- Seção 1: Tabela de Medidas -->
+        <section id="medidas" class="section-band-dark">
+            <div class="section-padding section-padding-top">
+                <div class="lp-brand-bar">
+                    <img src="logo.png" alt="Clube Tribo de Davi" class="lp-brand-logo">
+                </div>
+
+                <div class="section-header">
+                    <h1>Tabela de Medidas</h1>
+                    <p>Meça uma camiseta que veste bem no desbravador e compare com os centímetros exatos abaixo antes de escolher o tamanho.</p>
+                </div>
+
+                <div class="measure-tabs" role="tablist" aria-label="Categoria de tabela de medidas">
+                    <button type="button" class="measure-tab-btn active" data-category="infantil" role="tab" aria-selected="true">
+                        <span>Infantil</span>
+                        <span class="measure-tab-count">N2 ao N16</span>
+                    </button>
+                    <button type="button" class="measure-tab-btn" data-category="adulto" role="tab" aria-selected="false">
+                        <span>Camisetas (Adulto)</span>
+                        <span class="measure-tab-count">P ao G4</span>
+                    </button>
+                </div>
+
+                <div class="measure-card">
+                    <!-- Ilustração Onde Medir a Peça -->
+                    <div class="measure-diagram-col">
+                        <span class="measure-diagram-title">Onde Medir a Peça</span>
+                        <div class="measure-diagram-subtitle" id="measure-diagram-category">Camiseta Infantil</div>
+
+                        <div class="shirt-svg-wrapper" aria-hidden="true">
+                            <svg viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M98 34 C112 48 168 48 182 34 L216 48 L256 98 L224 124 L204 102 L204 246 C204 251 200 255 195 255 L85 255 C80 255 76 251 76 246 L76 102 L56 124 L24 98 L64 48 L98 34 Z"
+                                      fill="#1c1c1c" stroke="rgba(255,255,255,0.22)" stroke-width="2.5" stroke-linejoin="round"/>
+                                <path d="M98 34 C112 58 168 58 182 34" stroke="rgba(255,255,255,0.35)" stroke-width="3" fill="none"/>
+                                <path d="M104 37 C118 52 162 52 176 37" stroke="rgba(229,9,20,0.45)" stroke-width="2" fill="none"/>
+                                <rect x="148" y="80" width="38" height="22" rx="6" fill="rgba(229,9,20,0.14)" stroke="rgba(229,9,20,0.45)" stroke-width="1.2"/>
+                                <text x="167" y="94" fill="#ffffff" font-family="Outfit, sans-serif" font-size="7.5" font-weight="700" text-anchor="middle" letter-spacing="0.6">CLUBE</text>
+
+                                <line x1="80" y1="142" x2="200" y2="142" stroke="#e50914" stroke-width="2.6"/>
+                                <polygon points="76,142 86,136 86,148" fill="#e50914"/>
+                                <polygon points="204,142 194,136 194,148" fill="#e50914"/>
+                                <rect x="108" y="122" width="64" height="16" rx="4" fill="#111111" stroke="rgba(229,9,20,0.5)" stroke-width="1"/>
+                                <text x="140" y="133" fill="#ffffff" font-family="Outfit, sans-serif" font-size="8.5" font-weight="800" text-anchor="middle" letter-spacing="0.8">LARGURA</text>
+
+                                <line x1="184" y1="45" x2="184" y2="250" stroke="#e50914" stroke-width="2.6"/>
+                                <polygon points="184,39 178,49 190,49" fill="#e50914"/>
+                                <polygon points="184,254 178,244 190,244" fill="#e50914"/>
+                                <g transform="translate(170, 198) rotate(-90)">
+                                    <rect x="-38" y="-9" width="76" height="16" rx="4" fill="#111111" stroke="rgba(229,9,20,0.5)" stroke-width="1"/>
+                                    <text x="0" y="2" fill="#ffffff" font-family="Outfit, sans-serif" font-size="8" font-weight="800" text-anchor="middle" letter-spacing="0.8">COMPRIMENTO</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <div class="measure-guide-notes">
+                            <div>
+                                <span class="measure-dot"></span>
+                                <span><strong>Largura:</strong> meça de uma lateral à outra, logo abaixo das mangas.</span>
+                            </div>
+                            <div>
+                                <span class="measure-dot"></span>
+                                <span><strong>Comprimento:</strong> meça da costura superior do ombro até a barra inferior.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabela de Tamanhos -->
+                    <div class="measure-table-col">
+                        <div class="measure-table-header">
+                            <h2 id="measure-table-heading">Camisetas Infantis</h2>
+                            <span id="measure-table-subtitle">Tamanhos N2 ao N16 — medidas em centímetros</span>
+                        </div>
+
+                        <div class="measure-table-wrap">
+                            <table class="measure-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tam.</th>
+                                        <th>Largura</th>
+                                        <th>Comp.</th>
+                                        <th style="text-align: right;">Ação</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="measure-table-body">
+                                    <!-- Preenchido via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="measure-alert-box" role="note">
+                    <div class="measure-alert-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                            <line x1="12" y1="9" x2="12" y2="13"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <strong>ATENÇÃO!</strong> Após a confirmação do tamanho, não nos responsabilizaremos por erros na escolha das medidas. Confira a largura e o comprimento com atenção antes de enviar o seu pedido.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 2: Formulário de Pedido + Carrinho -->
+        <section id="pedido" class="section-band-darker">
+            <div class="section-padding">
+                <div class="section-header">
+                    <span class="section-eyebrow">Formulário Oficial • R$ 65,00 por camisa</span>
+                    <h2>Faça seu Pedido</h2>
+                    <p>Preencha os dados abaixo e adicione ao carrinho quantas camisas quiser, nos tamanhos Infantil ou Adulto.</p>
+                </div>
+
+                <div class="order-container">
+                    <form id="uniform-order-form" class="order-form">
+                        <!-- Etapa 1: Dados do Pedido -->
+                        <div class="form-section-title">
+                            <span class="form-section-step">1</span>
+                            <h3>Dados do Pedido</h3>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="order-pathfinder-name">Nome Completo do Desbravador <span class="required-mark">*</span></label>
+                            <input type="text" id="order-pathfinder-name" name="pathfinderName" placeholder="Digite o nome completo do desbravador" required autocomplete="name">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="order-responsible-name">Nome Completo do Responsável <span class="required-mark">*</span></label>
+                                <input type="text" id="order-responsible-name" name="responsibleName" placeholder="Digite o nome completo do responsável" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="order-phone">Telefone / WhatsApp <span class="required-mark">*</span></label>
+                                <input type="tel" id="order-phone" name="phone" placeholder="(00) 00000-0000" required autocomplete="tel" inputmode="tel">
+                            </div>
+                        </div>
+
+                        <!-- Etapa 2: Escolha das Camisas -->
+                        <div class="form-section-title">
+                            <span class="form-section-step">2</span>
+                            <h3>Escolha das Camisas</h3>
+                            <span class="unit-price-tag">R$ 65,00 / un.</span>
+                        </div>
+
+                        <div class="shirt-picker-card">
+                            <div class="shirt-item-controls-row">
+                                <div class="category-toggle" role="group" aria-label="Modelo da camisa">
+                                    <button type="button" id="picker-cat-infantil" class="category-toggle-btn active" data-picker-category="infantil">
+                                        Infantil (N2–N16)
+                                    </button>
+                                    <button type="button" id="picker-cat-adulto" class="category-toggle-btn" data-picker-category="adulto">
+                                        Adulto (P–G4)
+                                    </button>
+                                </div>
+
+                                <div class="qty-control">
+                                    <span class="qty-control-label">Qtd</span>
+                                    <div class="qty-stepper">
+                                        <button type="button" id="picker-qty-dec" class="qty-btn" aria-label="Diminuir quantidade">−</button>
+                                        <input type="number" id="picker-qty-input" class="qty-value-input" min="1" max="100" value="1" inputmode="numeric" aria-label="Quantidade de camisas">
+                                        <button type="button" id="picker-qty-inc" class="qty-btn" aria-label="Aumentar quantidade">+</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="picker-size-grid" class="size-chips-grid">
+                                <!-- Botões de tamanho preenchidos via JS -->
+                            </div>
+
+                            <div class="picker-footer-row">
+                                <div id="picker-selection-info" class="picker-selection-info">
+                                    Selecione um tamanho acima para adicionar ao carrinho
+                                </div>
+                                <button type="button" id="btn-add-to-cart" class="btn-add-cart">
+                                    <span>+ Adicionar ao Carrinho</span>
+                                    <span id="picker-add-price" class="btn-add-cart-price">R$ 65,00</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Carrinho de Pedido -->
+                        <div id="cart-box" class="cart-box">
+                            <div class="cart-head">
+                                <div class="cart-head-title">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="9" cy="21" r="1"></circle>
+                                        <circle cx="20" cy="21" r="1"></circle>
+                                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                    </svg>
+                                    <strong>Carrinho do Pedido</strong>
+                                </div>
+                                <span id="order-total-pill" class="order-total-pill">0 camisas</span>
+                            </div>
+
+                            <div id="order-cart-list" class="cart-items-list">
+                                <div class="order-summary-empty">Seu carrinho está vazio. Escolha um tamanho acima e clique em "Adicionar ao Carrinho".</div>
+                            </div>
+
+                            <div class="cart-total-footer">
+                                <div class="cart-total-meta">
+                                    <span class="cart-total-label">Total do Pedido</span>
+                                    <span id="cart-unit-breakdown" class="cart-total-sub">R$ 65,00 por camisa</span>
+                                </div>
+                                <strong id="cart-total-price" class="cart-total-price">R$ 0,00</strong>
+                            </div>
+                        </div>
+
+                        <!-- Confirmações -->
+                        <div class="consent-box warning-consent">
+                            <input type="checkbox" id="confirm-measurements" required>
+                            <label for="confirm-measurements">
+                                Confirmo que conferi a <strong>Tabela de Medidas</strong> acima e estou ciente de que, após a confirmação do tamanho, o clube não se responsabiliza por erros na escolha.
+                            </label>
+                        </div>
+
+                        <div class="consent-box">
+                            <input type="checkbox" id="lgpd-consent-uniform" required>
+                            <label for="lgpd-consent-uniform">
+                                Concordo que as informações enviadas serão armazenadas de forma segura no sistema do Clube Tribo de Davi exclusivamente para organização e pedido dos uniformes.
+                            </label>
+                        </div>
+
+                        <div id="order-feedback" class="contact-feedback" style="display: none;" role="alert"></div>
+
+                        <div>
+                            <button type="submit" class="btn-portal btn-submit-full" id="btn-submit-order">
+                                <span id="order-submit-text">Confirmar Pedido de Uniforme</span>
+                                <div class="spinner" id="order-submit-spinner" style="display: none;"></div>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Tela de Confirmação -->
+                    <div id="order-success-card" class="order-success-card" style="display: none;">
+                        <div class="success-check-circle" aria-hidden="true">✓</div>
+                        <div id="success-protocol-badge" class="protocol-badge">PROTOCOLO #UNI-0001</div>
+                        <h3>Pedido Registrado com Sucesso!</h3>
+                        <p>As informações do pedido foram salvas no banco de dados do Clube Tribo de Davi. Guarde o número de protocolo abaixo para acompanhamento junto à diretoria.</p>
+
+                        <div class="success-recap-box">
+                            <div id="success-recap-meta" class="success-recap-meta"></div>
+                            <div id="success-recap-items" class="cart-items-list"></div>
+                            <div class="success-total-row">
+                                <span>Total do Pedido</span>
+                                <strong id="success-total-price">R$ 0,00</strong>
+                            </div>
+                        </div>
+
+                        <div class="success-actions">
+                            <button type="button" id="btn-new-order" class="btn-portal" style="padding: 0.9rem 2rem;">Fazer Novo Pedido</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast rápido ao adicionar item -->
+    <div id="lp-toast" class="lp-toast" role="status" aria-live="polite"></div>
+
+    <!-- Rodapé Institucional -->
+    <footer class="club-footer">
+        <img src="logo.png" alt="Tribo de Davi" class="footer-logo">
+        <p class="footer-text">Clube de Desbravadores Tribo de Davi. Pedido oficial de uniformes.</p>
+        <div class="footer-bottom">
+            &copy; 2026 Clube Tribo de Davi. Todos os direitos reservados.
+        </div>
+    </footer>
+
+    <!-- Botão Back to Top -->
+    <button id="back-to-top" title="Voltar ao topo" aria-label="Voltar ao topo">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+            <path fill-rule="evenodd" d="M8 12a.5.5 0 0 0 .5-.5V5.707l2.146 2.147a.5.5 0 0 0 .708-.708l-3-3a.5.5 0 0 0-.708 0l-3 3a.5.5 0 1 0 .708.708L7.5 5.707V11.5a.5.5 0 0 0 .5.5z"/>
+        </svg>
+    </button>
+
+    <script src="js/uniform-lp.js?v=3"></script>
+</body>
+
+</html>

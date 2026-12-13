@@ -1,0 +1,18 @@
+{
+  "name": "lp-uniformes",
+  "version": "1.0.0",
+  "description": "Landing page oficial de pedido de uniformes do Clube de Desbravadores Tribo de Davi",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "pg": "^8.20.0"
+  }
+}
