@@ -54,7 +54,7 @@ for (const routePath of ['/', '/pedido-uniforme', '/pedido-uniformes', '/uniform
 }
 
 app.get('/api/health', (req, res) => {
-    res.json({ ok: true });
+    res.json({ ok: true, supportsAdultOrder: true });
 });
 
 app.get('/api/public/uniform-sizes', (req, res) => {

@@ -426,7 +426,7 @@
 
             const pathfinderName = document.getElementById('order-pathfinder-name')?.value.trim() || '';
             const isAdult = !!isAdultCheckbox?.checked;
-            const responsibleName = isAdult ? '' : (responsibleInput?.value.trim() || '');
+            const responsibleName = isAdult ? 'Maior de idade' : (responsibleInput?.value.trim() || '');
             const phone = phoneInput?.value.trim() || '';
             const confirmedMeasurements = !!document.getElementById('confirm-measurements')?.checked;
 

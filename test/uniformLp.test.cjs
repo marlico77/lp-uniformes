@@ -190,7 +190,7 @@ test('HTTP routes serve standalone LP at root and persist orders', async () => {
         assert.equal(adultCreateRes.status, 201);
         const adultData = await adultCreateRes.json();
         assert.equal(adultData.order.isAdult, true);
-        assert.equal(adultData.order.responsibleName, null);
+        assert.equal(adultData.order.responsibleName, 'Maior de idade');
         assert.equal(adultData.order.totalAmount, 65);
         assert.equal(stored.length, 2);
     } finally {
