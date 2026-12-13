@@ -164,11 +164,6 @@
                 <td><span class="size-badge-cell">${escapeHTML(entry.size)}</span></td>
                 <td><strong>${entry.widthCm} cm</strong></td>
                 <td><strong>${entry.lengthCm} cm</strong></td>
-                <td style="text-align: right;">
-                    <button type="button" class="btn-pick-size" data-pick-category="${escapeHTML(category.key)}" data-pick-size="${escapeHTML(entry.size)}" aria-label="Escolher tamanho ${escapeHTML(entry.size)}">
-                        Escolher
-                    </button>
-                </td>
             </tr>
         `).join('');
     };
@@ -281,34 +276,6 @@
             renderMeasureTable();
         });
     });
-
-    if (measureTableBody) {
-        measureTableBody.addEventListener('click', (e) => {
-            const pickBtn = e.target.closest('.btn-pick-size');
-            if (!pickBtn) return;
-
-            const category = pickBtn.dataset.pickCategory;
-            const size = pickBtn.dataset.pickSize;
-            const cat = UNIFORM_CATALOG[category];
-
-            if (successCard && orderForm && successCard.style.display !== 'none') {
-                successCard.style.display = 'none';
-                orderForm.style.display = 'flex';
-            }
-
-            addToCart(category, size, 1);
-            pickerState.category = category;
-            pickerState.size = size;
-            pickerState.quantity = 1;
-            renderPicker();
-
-            showToast(`1x ${cat.label} (${size}) adicionada ao carrinho!`);
-            const orderSection = document.getElementById('pedido');
-            if (orderSection) {
-                orderSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        });
-    }
 
     // --- Eventos do Seletor de Camisas ---
     pickerCatButtons.forEach(btn => {

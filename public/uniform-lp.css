@@ -1269,43 +1269,38 @@ body.presentation-body {
 
     .measure-table th:nth-child(1),
     .measure-table td:nth-child(1) {
-        width: 21%;
+        width: 30%;
     }
 
     .measure-table th:nth-child(2),
     .measure-table td:nth-child(2) {
-        width: 25%;
+        width: 35%;
     }
 
     .measure-table th:nth-child(3),
     .measure-table td:nth-child(3) {
-        width: 24%;
-    }
-
-    .measure-table th:nth-child(4),
-    .measure-table td:nth-child(4) {
-        width: 30%;
+        width: 35%;
     }
 
     .measure-table th {
-        padding: 0.62rem 0.35rem;
-        font-size: 0.68rem;
-        letter-spacing: 0.04em;
+        padding: 0.7rem 0.5rem;
+        font-size: 0.72rem;
+        letter-spacing: 0.05em;
     }
 
     .measure-table td {
-        padding: 0.6rem 0.35rem;
-        font-size: 0.84rem;
+        padding: 0.65rem 0.5rem;
+        font-size: 0.92rem;
     }
 
     .measure-table th:first-child,
     .measure-table td:first-child {
-        padding-left: 0.55rem;
+        padding-left: 0.75rem;
     }
 
     .measure-table th:last-child,
     .measure-table td:last-child {
-        padding-right: 0.55rem;
+        padding-right: 0.75rem;
     }
 
     .size-badge-cell {
