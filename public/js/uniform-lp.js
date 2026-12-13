@@ -165,8 +165,8 @@
                 <td><strong>${entry.widthCm} cm</strong></td>
                 <td><strong>${entry.lengthCm} cm</strong></td>
                 <td style="text-align: right;">
-                    <button type="button" class="btn-pick-size" data-pick-category="${escapeHTML(category.key)}" data-pick-size="${escapeHTML(entry.size)}">
-                        Escolher ${escapeHTML(entry.size)}
+                    <button type="button" class="btn-pick-size" data-pick-category="${escapeHTML(category.key)}" data-pick-size="${escapeHTML(entry.size)}" aria-label="Escolher tamanho ${escapeHTML(entry.size)}">
+                        Escolher
                     </button>
                 </td>
             </tr>
