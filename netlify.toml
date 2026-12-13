@@ -1,0 +1,40 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["pg"]
+
+[[redirects]]
+  from = "/api/public/uniform-orders"
+  to = "/.netlify/functions/uniform-orders"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/public/uniform-sizes"
+  to = "/.netlify/functions/uniform-sizes"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/health"
+  to = "/.netlify/functions/health"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/pedido-uniforme"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/pedido-uniformes"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/uniforme"
+  to = "/index.html"
+  status = 200

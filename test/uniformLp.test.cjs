@@ -15,12 +15,85 @@ const {
 
 test('scripts parse and HTML DOM IDs are unique', () => {
     const root = path.join(__dirname, '..');
-    for (const file of ['server.js', 'database.js', 'lib/uniformCatalog.js', 'public/js/uniform-lp.js']) {
+    for (const file of [
+        'server.js',
+        'database.js',
+        'lib/uniformCatalog.js',
+        'lib/dbSchema.js',
+        'netlify/functions/uniform-orders.js',
+        'netlify/functions/uniform-sizes.js',
+        'netlify/functions/health.js',
+        'public/js/uniform-lp.js'
+    ]) {
         new vm.Script(fs.readFileSync(path.join(root, file), 'utf8'), { filename: file });
     }
     const html = fs.readFileSync(path.join(root, 'public', 'index.html'), 'utf8');
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
     assert.equal(new Set(ids).size, ids.length, 'index.html has duplicate IDs');
+});
+
+test('Netlify functions return health, catalog, and persist orders cleanly', async () => {
+    const db = require('../database');
+    const { resetSchemaCache } = require('../lib/dbSchema');
+    const healthFn = require('../netlify/functions/health');
+    const sizesFn = require('../netlify/functions/uniform-sizes');
+    const ordersFn = require('../netlify/functions/uniform-orders');
+    const originalQuery = db.query;
+    let nextId = 1;
+
+    resetSchemaCache();
+    db.query = async (sql, params = []) => {
+        if (sql.includes('CREATE TABLE IF NOT EXISTS uniform_lp_orders')) return { rows: [], rowCount: 0 };
+        if (sql.includes('INSERT INTO request_limits')) return { rows: [{ count: 1 }], rowCount: 1 };
+        if (sql.includes('INSERT INTO uniform_lp_orders')) {
+            return {
+                rows: [{
+                    id: nextId++,
+                    pathfinder_name: params[0],
+                    responsible_name: params[1],
+                    phone: params[2],
+                    items: JSON.parse(params[3]),
+                    total_quantity: params[4],
+                    unit_price: params[5],
+                    total_amount: params[6],
+                    confirmed_measurements: params[7],
+                    created_at: new Date().toISOString()
+                }],
+                rowCount: 1
+            };
+        }
+        return { rows: [], rowCount: 0 };
+    };
+
+    try {
+        const healthRes = await healthFn.handler({ httpMethod: 'GET' });
+        assert.equal(healthRes.statusCode, 200);
+        assert.equal(JSON.parse(healthRes.body).ok, true);
+
+        const sizesRes = await sizesFn.handler({ httpMethod: 'GET' });
+        assert.equal(sizesRes.statusCode, 200);
+        assert.equal(JSON.parse(sizesRes.body).unitPrice, 65);
+
+        const orderRes = await ordersFn.handler({
+            httpMethod: 'POST',
+            headers: { 'x-nf-client-connection-ip': '203.0.113.10' },
+            body: JSON.stringify({
+                pathfinderName: 'Davi Oliveira',
+                responsibleName: 'Ana Paula Oliveira',
+                phone: '(11) 91234-5678',
+                confirmedMeasurements: true,
+                items: [{ category: 'infantil', size: 'N10', quantity: 2 }]
+            })
+        });
+        assert.equal(orderRes.statusCode, 201);
+        const body = JSON.parse(orderRes.body);
+        assert.equal(body.success, true);
+        assert.equal(body.order.protocol, 'UNI-0001');
+        assert.equal(body.order.totalAmount, 130);
+    } finally {
+        db.query = originalQuery;
+        resetSchemaCache();
+    }
 });
 
 test('catalog puts Infantil first, matches measurements, and prices shirts at R$ 65', () => {
