@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#e50914">
+    <title>Painel Administrativo — Uniformes Tribo de Davi</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="admin.css?v=1">
+</head>
+
+<body>
+    <!-- Tela de Login -->
+    <section id="login-view" class="login-screen">
+        <div class="login-card">
+            <img src="logo.png" alt="Clube Tribo de Davi" class="login-logo">
+            <h1>Painel de Uniformes</h1>
+            <p class="login-subtitle">Entre com seu usuário de Administrador ou Secretaria do Clube Tribo de Davi.</p>
+
+            <form id="admin-login-form" class="login-form">
+                <div class="field-group">
+                    <label for="login-username">Usuário</label>
+                    <input type="text" id="login-username" name="username" placeholder="Digite seu usuário" required autocomplete="username">
+                </div>
+                <div class="field-group">
+                    <label for="login-password">Senha</label>
+                    <div class="password-wrap">
+                        <input type="password" id="login-password" name="password" placeholder="Digite sua senha" required autocomplete="current-password">
+                        <button type="button" id="toggle-password-btn" class="toggle-pass-btn" aria-label="Mostrar senha">Mostrar</button>
+                    </div>
+                </div>
+
+                <div id="login-error" class="alert-box error" style="display: none;" role="alert"></div>
+
+                <button type="submit" id="btn-login-submit" class="btn-primary full-width">
+                    <span id="login-btn-text">Entrar no Painel</span>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Dashboard Administrativo -->
+    <div id="dashboard-view" class="admin-shell" style="display: none;">
+        <header class="admin-topbar">
+            <div class="topbar-brand">
+                <img src="logo.png" alt="Tribo de Davi">
+                <div>
+                    <strong>Painel de Uniformes</strong>
+                    <span id="admin-user-label">Administrador</span>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <button type="button" id="btn-refresh" class="btn-ghost">Atualizar</button>
+                <a href="/" target="_blank" rel="noopener noreferrer" class="btn-ghost">Ver Formulário</a>
+                <button type="button" id="btn-logout" class="btn-danger-outline">Sair</button>
+            </div>
+        </header>
+
+        <main class="admin-main">
+            <!-- KPIs -->
+            <section class="kpi-grid" aria-label="Indicadores principais">
+                <article class="kpi-card">
+                    <span class="kpi-label">Respostas do Formulário</span>
+                    <strong id="kpi-orders" class="kpi-value">0</strong>
+                    <span id="kpi-orders-sub" class="kpi-sub">Total registrado</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Total de Camisas</span>
+                    <strong id="kpi-pieces" class="kpi-value">0</strong>
+                    <span id="kpi-pieces-sub" class="kpi-sub">Infantil: 0 • Adulto: 0</span>
+                </article>
+                <article class="kpi-card kpi-highlight">
+                    <span class="kpi-label">Valor Total Estimado</span>
+                    <strong id="kpi-amount" class="kpi-value">R$ 0,00</strong>
+                    <span class="kpi-sub">R$ 65,00 por camisa</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Perfil dos Pedidos</span>
+                    <strong id="kpi-profile" class="kpi-value">0 / 0</strong>
+                    <span class="kpi-sub">Menores / Maiores de idade</span>
+                </article>
+            </section>
+
+            <!-- Barra de Exportação -->
+            <section class="panel-card export-bar">
+                <div class="export-bar-info">
+                    <h2>Exportar Relatórios</h2>
+                    <p id="export-scope-note">Os arquivos baixados respeitam os filtros ativos abaixo.</p>
+                </div>
+                <div class="export-actions">
+                    <button type="button" id="btn-export-excel" class="btn-primary">
+                        Baixar Excel (.xlsx)
+                    </button>
+                    <button type="button" id="btn-export-pdf-complete" class="btn-secondary">
+                        Baixar PDF Completo
+                    </button>
+                    <button type="button" id="btn-export-pdf-factory" class="btn-secondary">
+                        Baixar PDF Fábrica
+                    </button>
+                </div>
+            </section>
+
+            <!-- Resumo Consolidado por Tamanho (clicável para filtrar) -->
+            <section class="panel-card">
+                <div class="panel-card-header">
+                    <div>
+                        <h2>Resumo por Tamanho (Fábrica)</h2>
+                        <p>Toque em qualquer tamanho para filtrar os pedidos que possuem aquela camisa.</p>
+                    </div>
+                </div>
+
+                <div class="size-summary-groups">
+                    <div class="size-summary-block">
+                        <h3>Infantil (N2 ao N16)</h3>
+                        <div id="summary-infantil-grid" class="size-summary-grid"></div>
+                    </div>
+                    <div class="size-summary-block">
+                        <h3>Adulto (P ao G4)</h3>
+                        <div id="summary-adulto-grid" class="size-summary-grid"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Filtros -->
+            <section class="panel-card">
+                <div class="panel-card-header">
+                    <div>
+                        <h2>Filtros</h2>
+                        <p>Filtre por nome, protocolo, modelo, tamanho, faixa etária ou data.</p>
+                    </div>
+                    <button type="button" id="btn-clear-filters" class="btn-ghost btn-sm">Limpar filtros</button>
+                </div>
+
+                <div class="filters-grid">
+                    <div class="field-group filter-search">
+                        <label for="filter-search">Pesquisar</label>
+                        <input type="text" id="filter-search" placeholder="Nome, responsável, WhatsApp ou UNI-0001...">
+                    </div>
+                    <div class="field-group">
+                        <label for="filter-category">Modelo</label>
+                        <select id="filter-category">
+                            <option value="">Todos os modelos</option>
+                            <option value="infantil">Infantil (N2–N16)</option>
+                            <option value="adulto">Adulto (P–G4)</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label for="filter-size">Tamanho</label>
+                        <select id="filter-size">
+                            <option value="">Todos os tamanhos</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label for="filter-age">Tipo de Cadastro</label>
+                        <select id="filter-age">
+                            <option value="">Todos</option>
+                            <option value="minor">Menores (com responsável)</option>
+                            <option value="adult">Maiores de idade</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label for="filter-date-from">Data inicial</label>
+                        <input type="date" id="filter-date-from">
+                    </div>
+                    <div class="field-group">
+                        <label for="filter-date-to">Data final</label>
+                        <input type="date" id="filter-date-to">
+                    </div>
+                    <div class="field-group">
+                        <label for="filter-sort">Ordenar por</label>
+                        <select id="filter-sort">
+                            <option value="newest">Mais recentes</option>
+                            <option value="oldest">Mais antigos</option>
+                            <option value="name">Nome (A–Z)</option>
+                            <option value="qty_desc">Maior quantidade</option>
+                            <option value="amount_desc">Maior valor</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lista de Respostas -->
+            <section class="panel-card">
+                <div class="panel-card-header">
+                    <div>
+                        <h2>Pedidos Recebidos</h2>
+                        <p id="orders-count-caption">Carregando...</p>
+                    </div>
+                </div>
+
+                <div id="orders-feedback" class="alert-box error" style="display: none;" role="alert"></div>
+
+                <!-- Tabela Desktop -->
+                <div class="orders-table-wrap">
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Protocolo</th>
+                                <th>Desbravador / Responsável</th>
+                                <th>WhatsApp</th>
+                                <th>Camisas</th>
+                                <th>Qtd</th>
+                                <th>Total</th>
+                                <th>Data</th>
+                                <th class="col-actions">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body">
+                            <tr>
+                                <td colspan="8" class="empty-cell">Carregando pedidos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Cards Mobile -->
+                <div id="orders-cards-list" class="orders-cards-list"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal de Confirmação de Exclusão -->
+    <div id="delete-modal" class="modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+        <div class="modal-card">
+            <h3 id="delete-modal-title">Excluir Pedido</h3>
+            <p id="delete-modal-message">Tem certeza que deseja excluir este pedido?</p>
+            <div class="modal-actions">
+                <button type="button" id="btn-cancel-delete" class="btn-ghost">Cancelar</button>
+                <button type="button" id="btn-confirm-delete" class="btn-primary">Confirmar Exclusão</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="admin-toast" class="admin-toast" role="status" aria-live="polite"></div>
+
+    <script src="js/admin.js?v=1"></script>
+</body>
+
+</html>

@@ -1,7 +1,7 @@
 {
   "name": "lp-uniformes",
-  "version": "1.0.0",
-  "description": "Landing page oficial de pedido de uniformes do Clube de Desbravadores Tribo de Davi",
+  "version": "1.2.0",
+  "description": "Landing page oficial e painel administrativo de pedido de uniformes do Clube de Desbravadores Tribo de Davi",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -11,8 +11,11 @@
     "node": ">=22"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "pg": "^8.20.0"
+    "pdfkit": "^0.15.2",
+    "pg": "^8.20.0",
+    "xlsx": "^0.18.5"
   }
 }
