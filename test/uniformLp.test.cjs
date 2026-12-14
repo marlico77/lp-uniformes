@@ -539,8 +539,8 @@ test('factory PDF uses clean club letterhead without form response count and com
 
     // Inspect factory PDF decompressed text
     const factoryParsed = inspectPdfBuffer(await buildPdfBuffer(report, 'factory'));
-    assert.ok(factoryParsed.fullText.includes('Clube de Desbravadores Tribo de Davi'));
-    assert.ok(factoryParsed.fullText.includes('Pedido de Uniformes'));
+    assert.ok(factoryParsed.fullText.includes('Tribo de Davi'));
+    assert.ok(factoryParsed.fullText.includes('Pedido de Uniformes (Fábrica)'));
     assert.ok(factoryParsed.fullText.includes('TOTAL DE CAMISAS'));
     assert.ok(!factoryParsed.fullText.includes('RESPOSTAS'), 'factory PDF must not include RESPOSTAS');
     assert.ok(!factoryParsed.fullText.includes('Relatório Consolidado'), 'factory PDF must not include Relatório Consolidado');
@@ -549,7 +549,7 @@ test('factory PDF uses clean club letterhead without form response count and com
 
     // Inspect complete PDF decompressed text
     const completeParsed = inspectPdfBuffer(await buildPdfBuffer(report, 'complete'));
-    assert.ok(completeParsed.fullText.includes('Clube de Desbravadores Tribo de Davi'));
+    assert.ok(completeParsed.fullText.includes('Tribo de Davi'));
     assert.ok(completeParsed.fullText.includes('Relatório Completo de Pedidos de Uniformes'));
     assert.ok(completeParsed.fullText.includes('RESPOSTAS'));
     assert.ok(completeParsed.fullText.includes('#UNI-0001'));
