@@ -369,13 +369,12 @@ body.presentation-body {
     margin-top: 1.5rem;
     padding: 1.1rem 1.3rem;
     border-radius: 10px;
-    background: #191515;
-    border: 1px solid #332426;
-    border-left: 3px solid var(--presentation-accent);
+    background: #161616;
+    border: 1px solid #2c2c2c;
     display: flex;
     align-items: flex-start;
     gap: 0.85rem;
-    color: #e6d5d6;
+    color: #dadada;
     font-size: 0.92rem;
     line-height: 1.5;
 }
@@ -940,9 +939,8 @@ body.presentation-body {
 }
 
 .consent-box.warning-consent {
-    border-color: #332426;
-    border-left: 3px solid var(--presentation-accent);
-    background: #191515;
+    border-color: #2c2c2c;
+    background: #131313;
 }
 
 .consent-box input[type="checkbox"] {
@@ -1541,7 +1539,6 @@ body.presentation-body {
     max-width: 460px;
     background: #181818;
     border: 1px solid #2e2e2e;
-    border-top: 3px solid var(--presentation-accent);
     border-radius: 14px;
     padding: 2rem 1.75rem;
     text-align: center;
@@ -1603,7 +1600,6 @@ body.presentation-body {
     padding: 2.1rem 1.4rem;
     background: #141414;
     border: 1px solid #2e2e2e;
-    border-left: 3px solid var(--presentation-accent);
     border-radius: 12px;
     display: flex;
     flex-direction: column;

@@ -299,8 +299,7 @@ body {
 }
 
 .kpi-card.kpi-highlight {
-    border-color: var(--border);
-    border-left: 3px solid var(--accent);
+    border-color: #363636;
     background: var(--surface);
 }
 
