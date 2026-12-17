@@ -5,6 +5,7 @@ const {
     validateUniformLpOrder,
     formatOrderProtocol
 } = require('../../lib/uniformCatalog');
+const { isOrderWindowOpen, ORDERS_CLOSED_MESSAGE } = require('../../lib/orderWindow');
 
 const JSON_HEADERS = {
     'Content-Type': 'application/json; charset=utf-8',
@@ -24,6 +25,10 @@ exports.handler = async (event) => {
     }
     if (event.httpMethod !== 'POST') {
         return jsonResponse(405, { error: 'Método não permitido.' });
+    }
+
+    if (!isOrderWindowOpen()) {
+        return jsonResponse(403, { error: ORDERS_CLOSED_MESSAGE, ordersClosed: true });
     }
 
     if (!process.env.DATABASE_URL) {

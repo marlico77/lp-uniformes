@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="logo.png">
-    <link rel="stylesheet" href="uniform-lp.css?v=7">
+    <link rel="stylesheet" href="uniform-lp.css?v=8">
 </head>
 
 <body class="presentation-body">
@@ -135,6 +135,12 @@
                 </div>
 
                 <div class="order-container">
+                    <div id="orders-closed-banner" class="orders-closed-banner" style="display: none;" role="status" aria-live="polite">
+                        <div class="orders-closed-badge">Encerrado</div>
+                        <h3>Pedidos de Uniformes Encerrados</h3>
+                        <p id="orders-closed-banner-text">O prazo para envio de pedidos encerrou em 17/12/2026 às 09h00 (horário de Brasília). Não estamos mais recebendo novos pedidos pelo site.</p>
+                    </div>
+
                     <form id="uniform-order-form" class="order-form">
                         <!-- Etapa 1: Dados do Pedido -->
                         <div class="form-section-title">
@@ -283,6 +289,18 @@
         </section>
     </main>
 
+    <!-- Pop-up de Pedidos Encerrados -->
+    <div id="orders-closed-modal" class="closed-modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="orders-closed-modal-title">
+        <div class="closed-modal-card">
+            <img src="logo.png" alt="Clube Tribo de Davi" class="closed-modal-logo">
+            <span class="closed-modal-tag">Prazo Encerrado</span>
+            <h2 id="orders-closed-modal-title">Pedidos Encerrados</h2>
+            <p id="orders-closed-modal-msg">Os pedidos de uniformes foram encerrados em <strong>17/12/2026 às 09h00</strong> (horário de Brasília). O sistema não está mais aceitando novos pedidos.</p>
+            <p class="closed-modal-sub">Caso precise tirar alguma dúvida sobre um pedido já enviado, procure a diretoria do Clube Tribo de Davi.</p>
+            <button type="button" id="btn-close-closed-modal" class="btn-portal closed-modal-btn">Entendi</button>
+        </div>
+    </div>
+
     <!-- Toast rápido ao adicionar item -->
     <div id="lp-toast" class="lp-toast" role="status" aria-live="polite"></div>
 
@@ -302,7 +320,7 @@
         </svg>
     </button>
 
-    <script src="js/uniform-lp.js?v=7"></script>
+    <script src="js/uniform-lp.js?v=8"></script>
 </body>
 
 </html>

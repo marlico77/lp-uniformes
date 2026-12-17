@@ -9,6 +9,7 @@ const xlsx = require('xlsx');
 
 process.env.DATABASE_URL = 'postgresql://test:test@127.0.0.1:1/test';
 process.env.ADMIN_TOKEN_SECRET = 'test-admin-token-secret-1234567890';
+process.env.ORDERS_CLOSE_AT = '2099-12-31T23:59:59-03:00';
 
 const {
     UNIFORM_UNIT_PRICE,
@@ -29,8 +30,10 @@ test('scripts parse and HTML DOM IDs are unique', () => {
         'lib/reportLayout.js',
         'lib/factoryHeader.js',
         'lib/pdfPagination.js',
+        'lib/orderWindow.js',
         'netlify/functions/uniform-orders.js',
         'netlify/functions/uniform-sizes.js',
+        'netlify/functions/order-status.js',
         'netlify/functions/health.js',
         'public/js/uniform-lp.js',
         'public/js/admin.js'
@@ -611,5 +614,90 @@ test('Excel export applies landscape A4 page setup to both worksheets', () => {
             sheet.xml.includes('<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'),
             `${sheet.path} must enable fitToPage`
         );
+    }
+});
+
+test('order window closes at exact 2026-12-17T09:00:00-03:00 Brasilia time and blocks submissions', async () => {
+    const {
+        DEFAULT_CLOSE_AT,
+        ORDERS_CLOSED_MESSAGE,
+        getCloseAt,
+        isOrderWindowOpen,
+        getOrderWindowStatus
+    } = require('../lib/orderWindow');
+    const ordersFn = require('../netlify/functions/uniform-orders');
+    const statusFn = require('../netlify/functions/order-status');
+    const { app } = require('../server');
+
+    const prevEnv = process.env.ORDERS_CLOSE_AT;
+    try {
+        // 1) Validate default Brasilia cutoff (09:00 BRT = 12:00 UTC)
+        delete process.env.ORDERS_CLOSE_AT;
+        assert.equal(DEFAULT_CLOSE_AT, '2026-12-17T09:00:00-03:00');
+        assert.equal(getCloseAt().toISOString(), '2026-12-17T12:00:00.000Z');
+        assert.equal(isOrderWindowOpen(new Date('2026-12-17T08:59:59.999-03:00')), true);
+        assert.equal(isOrderWindowOpen(new Date('2026-12-17T09:00:00.000-03:00')), false);
+        assert.equal(isOrderWindowOpen(new Date('2026-12-17T12:00:00.000Z')), false);
+
+        const closedSnapshot = getOrderWindowStatus(new Date('2026-12-17T09:00:00.000-03:00'));
+        assert.equal(closedSnapshot.open, false);
+        assert.equal(closedSnapshot.message, ORDERS_CLOSED_MESSAGE);
+
+        // 2) Simulate post-cutoff window and verify both Express and Netlify block new orders with 403
+        process.env.ORDERS_CLOSE_AT = '2020-01-01T09:00:00-03:00';
+
+        const fnStatus = await statusFn.handler();
+        assert.equal(fnStatus.statusCode, 200);
+        assert.equal(JSON.parse(fnStatus.body).open, false);
+
+        const fnBlocked = await ordersFn.handler({
+            httpMethod: 'POST',
+            headers: {},
+            body: JSON.stringify({
+                pathfinderName: 'Teste Bloqueio',
+                isAdult: true,
+                phone: '(11) 98888-7777',
+                confirmedMeasurements: true,
+                items: [{ category: 'adulto', size: 'M', quantity: 1 }]
+            })
+        });
+        assert.equal(fnBlocked.statusCode, 403);
+        assert.equal(JSON.parse(fnBlocked.body).ordersClosed, true);
+
+        const server = app.listen(0, '127.0.0.1');
+        await new Promise(resolve => server.once('listening', resolve));
+        const base = 'http://127.0.0.1:' + server.address().port;
+
+        try {
+            const stRes = await fetch(base + '/api/public/order-status');
+            assert.equal(stRes.status, 200);
+            const stBody = await stRes.json();
+            assert.equal(stBody.open, false);
+            assert.equal(stBody.message, ORDERS_CLOSED_MESSAGE);
+
+            const postRes = await fetch(base + '/api/public/uniform-orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    pathfinderName: 'Teste Bloqueio',
+                    isAdult: true,
+                    phone: '(11) 98888-7777',
+                    confirmedMeasurements: true,
+                    items: [{ category: 'adulto', size: 'M', quantity: 1 }]
+                })
+            });
+            assert.equal(postRes.status, 403);
+            const postBody = await postRes.json();
+            assert.equal(postBody.ordersClosed, true);
+
+            const lpHtml = await (await fetch(base + '/')).text();
+            assert.match(lpHtml, /id="orders-closed-modal"/);
+            assert.match(lpHtml, /id="orders-closed-banner"/);
+            assert.match(lpHtml, /Pedidos Encerrados/);
+        } finally {
+            await new Promise(resolve => server.close(resolve));
+        }
+    } finally {
+        process.env.ORDERS_CLOSE_AT = prevEnv;
     }
 });

@@ -19,6 +19,12 @@
   force = true
 
 [[redirects]]
+  from = "/api/public/order-status"
+  to = "/.netlify/functions/order-status"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/health"
   to = "/.netlify/functions/health"
   status = 200

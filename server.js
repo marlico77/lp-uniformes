@@ -21,6 +21,7 @@ const {
     buildExcelBuffer,
     buildPdfBuffer
 } = require('./lib/adminReports');
+const { isOrderWindowOpen, getOrderWindowStatus, ORDERS_CLOSED_MESSAGE } = require('./lib/orderWindow');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -76,11 +77,23 @@ app.get('/api/health', (req, res) => {
     res.json({ ok: true, supportsAdultOrder: true, supportsAdminPanel: true });
 });
 
+app.get('/api/public/order-status', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json(getOrderWindowStatus());
+});
+
 app.get('/api/public/uniform-sizes', (req, res) => {
     res.json({ unitPrice: UNIFORM_UNIT_PRICE, categories: UNIFORM_CATEGORIES });
 });
 
-app.post('/api/public/uniform-orders', rateLimit('uniform_lp_order', 10, 900), async (req, res, next) => {
+const requireOpenOrderWindow = (req, res, next) => {
+    if (!isOrderWindowOpen()) {
+        return res.status(403).json({ error: ORDERS_CLOSED_MESSAGE, ordersClosed: true });
+    }
+    next();
+};
+
+app.post('/api/public/uniform-orders', requireOpenOrderWindow, rateLimit('uniform_lp_order', 10, 900), async (req, res, next) => {
     try {
         const order = validateUniformLpOrder(req.body);
 

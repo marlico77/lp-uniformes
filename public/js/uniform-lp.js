@@ -98,6 +98,102 @@
     const successProtocol = document.getElementById('success-protocol-badge');
     const successMeta = document.getElementById('success-recap-meta');
     const successItemsList = document.getElementById('success-recap-items');
+
+    const closedModal = document.getElementById('orders-closed-modal');
+    const closeClosedModalBtn = document.getElementById('btn-close-closed-modal');
+    const closedBanner = document.getElementById('orders-closed-banner');
+
+    // Encerramento oficial: 17/12/2026 às 09:00 no horário de Brasília (UTC-03:00)
+    let closesAtMs = Date.parse('2026-12-17T09:00:00-03:00');
+    let serverOffsetMs = 0;
+    let ordersClosed = false;
+    let closeCutoffTimer = null;
+
+    const nowServerMs = () => Date.now() + serverOffsetMs;
+
+    const showClosedPopup = () => {
+        if (!closedModal) return;
+        closedModal.style.display = 'flex';
+        closeClosedModalBtn?.focus();
+    };
+
+    const hideClosedPopup = () => {
+        if (!closedModal) return;
+        closedModal.style.display = 'none';
+    };
+
+    const lockOrdersUI = ({ openPopup = true } = {}) => {
+        ordersClosed = true;
+        if (closeCutoffTimer) {
+            clearTimeout(closeCutoffTimer);
+            closeCutoffTimer = null;
+        }
+        if (orderForm) {
+            orderForm.style.display = 'none';
+            orderForm.querySelectorAll('input, button, select, textarea').forEach(el => {
+                el.disabled = true;
+            });
+        }
+        if (successCard) {
+            successCard.style.display = 'none';
+        }
+        if (closedBanner) {
+            closedBanner.style.display = 'flex';
+        }
+        if (openPopup) {
+            showClosedPopup();
+        }
+    };
+
+    const unlockOrdersUI = () => {
+        ordersClosed = false;
+        if (closedBanner) {
+            closedBanner.style.display = 'none';
+        }
+        hideClosedPopup();
+        if (orderForm && (!successCard || successCard.style.display === 'none')) {
+            orderForm.style.display = 'flex';
+            orderForm.querySelectorAll('input, button, select, textarea').forEach(el => {
+                el.disabled = false;
+            });
+            syncAdultToggle();
+        }
+    };
+
+    const scheduleExactCloseCutoff = () => {
+        if (closeCutoffTimer) {
+            clearTimeout(closeCutoffTimer);
+            closeCutoffTimer = null;
+        }
+        const remainingMs = closesAtMs - nowServerMs();
+        if (remainingMs <= 0) {
+            lockOrdersUI({ openPopup: true });
+            return;
+        }
+        // setTimeout suporta até ~24,8 dias (2^31 - 1 ms); fazemos clamp seguro
+        const delay = Math.min(remainingMs, 2147483647);
+        closeCutoffTimer = setTimeout(() => {
+            if (nowServerMs() >= closesAtMs) {
+                lockOrdersUI({ openPopup: true });
+            } else {
+                scheduleExactCloseCutoff();
+            }
+        }, delay);
+    };
+
+    if (closeClosedModalBtn) {
+        closeClosedModalBtn.addEventListener('click', hideClosedPopup);
+    }
+    if (closedModal) {
+        closedModal.addEventListener('click', (e) => {
+            if (e.target === closedModal) hideClosedPopup();
+        });
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && closedModal && closedModal.style.display !== 'none') {
+            hideClosedPopup();
+        }
+    });
     const successTotalPrice = document.getElementById('success-total-price');
     const newOrderBtn = document.getElementById('btn-new-order');
 
@@ -411,6 +507,11 @@
             e.preventDefault();
             clearFeedback();
 
+            if (ordersClosed || nowServerMs() >= closesAtMs) {
+                lockOrdersUI({ openPopup: true });
+                return;
+            }
+
             // Se o carrinho estiver vazio mas o usuário já selecionou um tamanho no seletor, inclui automaticamente
             if (cart.length === 0 && pickerState.size) {
                 addToCart(pickerState.category, pickerState.size, pickerState.quantity);
@@ -455,6 +556,10 @@
                 });
 
                 const resData = await response.json().catch(() => ({}));
+                if (response.status === 403 && resData.ordersClosed) {
+                    lockOrdersUI({ openPopup: true });
+                    return;
+                }
                 if (!response.ok || !resData.success) {
                     throw new Error(resData.error || 'Não foi possível registrar seu pedido. Tente novamente.');
                 }
@@ -529,6 +634,10 @@
 
     if (newOrderBtn) {
         newOrderBtn.addEventListener('click', () => {
+            if (ordersClosed || nowServerMs() >= closesAtMs) {
+                lockOrdersUI({ openPopup: true });
+                return;
+            }
             if (orderForm) orderForm.reset();
             syncAdultToggle();
             cart = [];
@@ -551,9 +660,44 @@
         });
     }
 
+    const syncOrderWindowWithServer = async () => {
+        try {
+            const res = await fetch('/api/public/order-status', { cache: 'no-store' });
+            if (!res.ok) return;
+            const status = await res.json();
+            if (status.serverTime) {
+                const srvMs = Date.parse(status.serverTime);
+                if (!Number.isNaN(srvMs)) {
+                    serverOffsetMs = srvMs - Date.now();
+                }
+            }
+            if (status.closesAt) {
+                const clsMs = Date.parse(status.closesAt);
+                if (!Number.isNaN(clsMs)) {
+                    closesAtMs = clsMs;
+                }
+            }
+            if (status.open === false) {
+                lockOrdersUI({ openPopup: true });
+            } else {
+                if (ordersClosed) unlockOrdersUI();
+                scheduleExactCloseCutoff();
+            }
+        } catch {
+            // Fallback mantém verificação pelo horário de Brasília configurado localmente
+        }
+    };
+
     // Inicialização
     syncAdultToggle();
     renderMeasureTable();
     renderPicker();
     renderCart();
+
+    if (nowServerMs() >= closesAtMs) {
+        lockOrdersUI({ openPopup: true });
+    } else {
+        scheduleExactCloseCutoff();
+    }
+    syncOrderWindowWithServer();
 })();
