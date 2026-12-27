@@ -617,7 +617,7 @@ test('Excel export applies landscape A4 page setup to both worksheets', () => {
     }
 });
 
-test('order window closes at exact 2026-12-17T09:00:00-03:00 Brasilia time and blocks submissions', async () => {
+test('order window is open by default and closes at exact ORDERS_CLOSE_AT Brasilia time when configured', async () => {
     const {
         DEFAULT_CLOSE_AT,
         ORDERS_CLOSED_MESSAGE,
@@ -631,9 +631,18 @@ test('order window closes at exact 2026-12-17T09:00:00-03:00 Brasilia time and b
 
     const prevEnv = process.env.ORDERS_CLOSE_AT;
     try {
-        // 1) Validate default Brasilia cutoff (09:00 BRT = 12:00 UTC)
+        // 1) Default behavior: open for new orders (no automatic cutoff)
         delete process.env.ORDERS_CLOSE_AT;
-        assert.equal(DEFAULT_CLOSE_AT, '2026-12-17T09:00:00-03:00');
+        assert.equal(DEFAULT_CLOSE_AT, null);
+        assert.equal(getCloseAt(), null);
+        assert.equal(isOrderWindowOpen(new Date('2026-12-27T17:30:00-03:00')), true);
+        const openSnapshot = getOrderWindowStatus(new Date('2026-12-27T17:30:00-03:00'));
+        assert.equal(openSnapshot.open, true);
+        assert.equal(openSnapshot.closesAt, null);
+        assert.equal(openSnapshot.message, '');
+
+        // 2) Configured Brasilia cutoff (09:00 BRT = 12:00 UTC)
+        process.env.ORDERS_CLOSE_AT = '2026-12-17T09:00:00-03:00';
         assert.equal(getCloseAt().toISOString(), '2026-12-17T12:00:00.000Z');
         assert.equal(isOrderWindowOpen(new Date('2026-12-17T08:59:59.999-03:00')), true);
         assert.equal(isOrderWindowOpen(new Date('2026-12-17T09:00:00.000-03:00')), false);

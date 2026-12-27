@@ -103,13 +103,14 @@
     const closeClosedModalBtn = document.getElementById('btn-close-closed-modal');
     const closedBanner = document.getElementById('orders-closed-banner');
 
-    // Encerramento oficial: 17/12/2026 às 09:00 no horário de Brasília (UTC-03:00)
-    let closesAtMs = Date.parse('2026-12-17T09:00:00-03:00');
+    // Por padrão o site permanece liberado; caso o servidor informe closesAt, agenda bloqueio exato
+    let closesAtMs = null;
     let serverOffsetMs = 0;
     let ordersClosed = false;
     let closeCutoffTimer = null;
 
     const nowServerMs = () => Date.now() + serverOffsetMs;
+    const hasReachedCloseCutoff = () => closesAtMs !== null && nowServerMs() >= closesAtMs;
 
     const showClosedPopup = () => {
         if (!closedModal) return;
@@ -165,6 +166,7 @@
             clearTimeout(closeCutoffTimer);
             closeCutoffTimer = null;
         }
+        if (closesAtMs === null) return;
         const remainingMs = closesAtMs - nowServerMs();
         if (remainingMs <= 0) {
             lockOrdersUI({ openPopup: true });
@@ -173,7 +175,7 @@
         // setTimeout suporta até ~24,8 dias (2^31 - 1 ms); fazemos clamp seguro
         const delay = Math.min(remainingMs, 2147483647);
         closeCutoffTimer = setTimeout(() => {
-            if (nowServerMs() >= closesAtMs) {
+            if (hasReachedCloseCutoff()) {
                 lockOrdersUI({ openPopup: true });
             } else {
                 scheduleExactCloseCutoff();
@@ -507,7 +509,7 @@
             e.preventDefault();
             clearFeedback();
 
-            if (ordersClosed || nowServerMs() >= closesAtMs) {
+            if (ordersClosed || hasReachedCloseCutoff()) {
                 lockOrdersUI({ openPopup: true });
                 return;
             }
@@ -634,7 +636,7 @@
 
     if (newOrderBtn) {
         newOrderBtn.addEventListener('click', () => {
-            if (ordersClosed || nowServerMs() >= closesAtMs) {
+            if (ordersClosed || hasReachedCloseCutoff()) {
                 lockOrdersUI({ openPopup: true });
                 return;
             }
@@ -673,9 +675,9 @@
             }
             if (status.closesAt) {
                 const clsMs = Date.parse(status.closesAt);
-                if (!Number.isNaN(clsMs)) {
-                    closesAtMs = clsMs;
-                }
+                closesAtMs = Number.isNaN(clsMs) ? null : clsMs;
+            } else {
+                closesAtMs = null;
             }
             if (status.open === false) {
                 lockOrdersUI({ openPopup: true });
@@ -684,7 +686,7 @@
                 scheduleExactCloseCutoff();
             }
         } catch {
-            // Fallback mantém verificação pelo horário de Brasília configurado localmente
+            // Sem resposta do servidor, mantém o estado atual
         }
     };
 
@@ -694,7 +696,7 @@
     renderPicker();
     renderCart();
 
-    if (nowServerMs() >= closesAtMs) {
+    if (hasReachedCloseCutoff()) {
         lockOrdersUI({ openPopup: true });
     } else {
         scheduleExactCloseCutoff();
